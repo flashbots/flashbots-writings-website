@@ -8,9 +8,11 @@ hide_table_of_contents: false
 description: "How bidding in the Ethereum PBS auction changed from 2025 to 2026: builders bid ever closer to the auction end, outbid each other within a fraction of a millisecond and in smaller increments, and proposers receive a smaller share of the block value."
 ---
 
+import ThemedImg from "@site/src/components/ThemedImg/ThemedImg";
+
 ![Bidding at the speed of light](/img/bidding-speed-of-light/cover.jpg)
 
-*We thank DataAlways for helping with the initial methodology of this study and for his contributions to the empirical analysis of Ethereum block auctions.*
+_We thank DataAlways for helping with the initial methodology of this study and for his contributions to the empirical analysis of Ethereum block auctions._
 
 **TL;DR**
 
@@ -40,7 +42,7 @@ For the predictability of the auction deadline, it is useful to distinguish betw
 
 Our analysis suggests that while the distribution of auction end times has not become less dispersed in any meaningful sense, bidders are able to predict the auction end time even more accurately than at the time of the March 2025 study and can concentrate their bidding very close to the deadline: the final contest between two builders starts ever closer to the end. Within this shorter window, the lead changes hands more often and faster, and builders raise the top bid in smaller increments. In one such contest from October 2026 (see Figure 1), Titan and BuilderNet take the lead from each other 46 times in the last 14 milliseconds (ms) before the winning bid arrives, where each lead lasts 0.29 ms on average, raising the top bid by a median of 1 basis point (bps, 0.01%).
 
-![Figure 1](/img/bidding-speed-of-light/fig1.png)
+<ThemedImg src="/img/bidding-speed-of-light/fig1.png" alt="Figure 1" />
 
 > **Figure 1**: The top bid at Ultrasound EU in the last 14 ms before the winning bid (star) arrives, in one slot (15523273, 27 Oct 2026), rebuilt from Ultrasound's bid data with sub-ms arrival times. Each dot is a change of the top bid, colored by the builder that holds it; the top bid falls when the leader replaces its bid with a lower one. The slot is chosen by a rule: among contests between Titan and BuilderNet from 27 October to 30 November 2026 that follow a lead by a third builder and end with the winning bid, the one closest to their medians of start, number of lead changes, response time and bid increment.
 
@@ -52,38 +54,38 @@ We analyze how builders' bidding has evolved in light of this theory, checking (
 
 ### Data and sample
 
-We use data from the EU instance of the [Ultrasound relay](https://relay-docs.ultrasound.money/) from 1 January 2025 to 30 November 2026. We observe the [top bid](https://relay-docs.ultrasound.money/builders/top-bid-websocket/) through the relay’s feed, recorded by [relayscan](https://www.relayscan.io/) at ms precision. We call the time at which the winning bid arrives at the relay the *close*. As the relay’s response time to the proposer is private, the close is our proxy for the auction deadline. Winning-bid arrival times and values come from [DataAlways's public repo](https://github.com/dataalways/mevboost-data/) through 6 November 2026 and from Ultrasound's [public bid data](https://relay-docs.ultrasound.money/builders/data-api/) thereafter, which has sub-ms timestamps from 26 October 2026. For 27 October to 30 November 2026, we rebuild the top bid from these bids at sub-ms precision: each builder key's latest bid stands, and the top bid is the highest standing bid. We measure block values and proposer payments from the landed blocks. We report results by half-year, from 2025 H1 to 2026 H2; 2026 H2 covers July to November.
+We use data from the EU instance of the [Ultrasound relay](https://relay-docs.ultrasound.money/) from 1 January 2025 to 30 November 2026. We observe the [top bid](https://relay-docs.ultrasound.money/builders/top-bid-websocket/) through the relay’s feed, recorded by [relayscan](https://www.relayscan.io/) at ms precision. We call the time at which the winning bid arrives at the relay the _close_. As the relay’s response time to the proposer is private, the close is our proxy for the auction deadline. Winning-bid arrival times and values come from [DataAlways's public repo](https://github.com/dataalways/mevboost-data/) through 6 November 2026 and from Ultrasound's [public bid data](https://relay-docs.ultrasound.money/builders/data-api/) thereafter, which has sub-ms timestamps from 26 October 2026. For 27 October to 30 November 2026, we rebuild the top bid from these bids at sub-ms precision: each builder key's latest bid stands, and the top bid is the highest standing bid. We measure block values and proposer payments from the landed blocks. We report results by half-year, from 2025 H1 to 2026 H2; 2026 H2 covers July to November.
 
 We exclude 16 days for which the feed is missing or incomplete. Ultrasound delivered 2,797,595 slots over the remaining 683 days. Its EU instance served 1,744,422 of them. We observe the close in 1,420,657 of those slots and feed updates on the winning block's parent in 1,409,570, which form our sample. Coverage changes over time. Through April 2025, we observe the close in nearly every EU-served slot. By November 2026, we observe it in only about 43% of them, because a growing share of winning bids reach the relay through a route that leaves no public arrival time. Comparisons over time therefore describe a more selected sample in the later months. The feed records a bid when its top-bid update is published, not when the bid reaches the relay. Where the winning block appears in the feed (about half of the slots), it appears a median 2 ms after the close in 2025 and in the same ms in 2026. If other bids have the same lag, times relative to the close are about 2 ms short in 2025, which, if anything, understates how far bidding moved toward the close. We also see only the EU instance; a builder may place its best bid at another instance or relay.
 
-We call a top-bid update a *lead-taking bid*, or lead change, when a different builder takes the top bid with a higher bid. We group the relay's builder public keys by builder, so a builder switching keys does not take the lead. Our sample has 73.4 million lead-taking bids. We call a lead-taking bid *late* if it happens within the last 100 ms before the close, and *early* otherwise.
+We call a top-bid update a _lead-taking bid_, or lead change, when a different builder takes the top bid with a higher bid. We group the relay's builder public keys by builder, so a builder switching keys does not take the lead. Our sample has 73.4 million lead-taking bids. We call a lead-taking bid _late_ if it happens within the last 100 ms before the close, and _early_ otherwise.
 
 ### When do builders bid?
 
 The distribution of the close peaks just under 1 s into the slot in every half-year (see Figure 2). This is consistent with proposers that call getHeader at the start of the slot and relays that delay their response until just before [MEV-Boost's](https://github.com/PBS-Foundation/mev-boost/blob/develop/docs/timing-games.md) 950 ms getHeader timeout. There are also smaller, but growing, clusters near 2 s and 2.5–2.7 s after the slot start. In 2026 H2, a further cluster appears around 1.25 s.
 
-![Figure 2](/img/bidding-speed-of-light/fig2.png)
+<ThemedImg src="/img/bidding-speed-of-light/fig2.png" alt="Figure 2" />
 
 > **Figure 2**: Distribution of the close (the winning bid's arrival at the relay) in ms after the slot start, by half-year, with the median (dashed). Right: Shannon entropy of the close in 25 ms bins, in bits. Ultrasound EU, 1 Jan 2025 – 30 Nov 2026 (2026 H2: July–November).
 
 How easy is it at slot start to predict the close with good accuracy (within about 25 ms), if all we know is its distribution? We group closes into 25 ms bins and measure the Shannon entropy of their distribution in each half-year (Figure 2, right). The entropy stays between 5.65 and 5.92 bits, with no trend, so the close has not become less dispersed. In other words, at slot start the close is as hard to predict as a time drawn uniformly at random from a window 1.25 to 1.51 s long (i.e., 50 to 60 equally likely 25 ms bins). A close before 1.5 s has become easier to time (entropy 5.01 bits in 2025 H1, 4.47 bits in 2026 H2), in line with what DataAlways observed. But the share of closes after 1.5 s rises from 16% to 35%, so whether the close falls before or after 1.5 s has become harder to tell.
 
-Builders may, of course, know more about the deadline from the proposer's identity or from signals they receive during the slot. If they do, we would expect lead-taking bids to move toward the close. The median lead-taking bid moves from 2.3 s (in 2025 H1) to 1.5 s (in 2026 H2) before the close, and the last lead changes move in much further (see Figure 3): the last 10% of lead-taking bids fall within 631 ms of the close in 2025 H1 and within 71 ms in 2026 H2, and the last 1% within 74 ms and 4 ms. The share of lead-taking bids that are within 100 ms of the close rises from 1.4% (2025 H1) to 4.2%, 5.3% and 12.6% (2026 H2).
+Builders may, of course, know more about the deadline from the proposer's identity or from signals they receive during the slot. If they do, we would expect lead-taking bids to move toward the close. The median lead-taking bid moves from 2.3 s (in 2025 H1) to 1.5 s (in 2026 H2) before the close, and the last lead changes move in much further (see Figure 3): the last 10% of lead-taking bids fall within 631 ms of the close in 2025 H1 and within 71 ms in 2026 H2, and the last 1% within 74 ms and 4 ms. The share of lead-taking bids that are within 100 ms of the close rises from 1.4% (2025 H1) to 4.3%, 5.3% and 12.6% (2026 H2).
 
-![Figure 3](/img/bidding-speed-of-light/fig3.png)
+<ThemedImg src="/img/bidding-speed-of-light/fig3.png" alt="Figure 3" />
 
 > **Figure 3**: Time from each lead-taking bid to the close in ms (log scale), by half-year, with the 50th, 90th and 99th percentiles. Right: share of lead-taking bids within 100 ms of the close. Ultrasound EU, 1 Jan 2025 – 30 Nov 2026 (2026 H2: July–November).
 
-The shift of lead-taking bids toward the close visible in Figure 3 could also come from more lead changes packed into the same final window, without bidding starting any earlier. To tell the two apart, we time the contest itself, using one event per slot. We call the last stretch of at least two lead changes in which only the slot's final two builders hold the lead the *final contest*. These two are the builder that takes the lead at the slot’s last lead change and the builder it replaces. The contest's *start* is the first lead change between them, so more lead changes within the contest do not move it. Not every slot has a final contest (e.g., when a third builder leads just before one of the last two lead changes): the share with one falls from 86% in 2025 H1 to 64% in 2026 H2. The median start moves from 1,588 to 296 ms before the close, and the share of final contests that start within 100 ms of the close rises from 2.1% to 29.3% (Table 1). Thus, the contest itself starts later and the shift is not only more lead changes near the close.
+The shift of lead-taking bids toward the close visible in Figure 3 could also come from more lead changes packed into the same final window, without bidding starting any earlier. To tell the two apart, we time the contest itself, using one event per slot. We call the last stretch of at least two lead changes in which only the slot's final two builders hold the lead the _final contest_. These two are the builder that takes the lead at the slot’s last lead change and the builder it replaces. The contest's _start_ is the first lead change between them, so more lead changes within the contest do not move it. Not every slot has a final contest (e.g., when a third builder leads just before one of the last two lead changes): the share with one falls from 86% in 2025 H1 to 64% in 2026 H2. The median start moves from 1,588 to 296 ms before the close, and the share of final contests that start within 100 ms of the close rises from 2.1% to 29.3% (Table 1). Thus, the contest itself starts later and the shift is not only more lead changes near the close.
 
 The start moves in two steps, in 2025 H2 and in 2026 H2. The first step comes a year before Ultrasound's deadline API (July 2026). Notably, the later start holds within the winning builder: in slots won by Titan, the median start moves from 1,582 ms to 193 ms, and in slots won by BuilderNet from 1,357 ms to 72 ms.
 
 | half-year | median start, ms | median start, with third-builder entry, ms | contests starting within 100 ms % | slots with a final contest % |
-| --- | --- | --- | --- | --- |
-| 2025 H1 | 1,588 | 1,757 | 2.1 | 86.0 |
-| 2025 H2 | 699 | 1,221 | 8.7 | 76.7 |
-| 2026 H1 | 647 | 1,151 | 16.0 | 71.8 |
-| 2026 H2 | 296 | 630 | 29.3 | 63.8 |
+| --------- | ---------------- | ------------------------------------------ | --------------------------------- | ---------------------------- |
+| 2025 H1   | 1,588            | 1,757                                      | 2.1                               | 86.0                         |
+| 2025 H2   | 699              | 1,221                                      | 8.7                               | 76.7                         |
+| 2026 H1   | 647              | 1,151                                      | 16.0                              | 71.8                         |
+| 2026 H2   | 296              | 630                                        | 29.3                              | 63.8                         |
 
 > **Table 1**: The final contest by half-year: median start in ms before the close (also when the contest may continue through one lead change by a third builder), the share of final contests that start within 100 ms of the close, and the share of sample slots with a final contest. Ultrasound EU, 1 Jan 2025 – 30 Nov 2026 (2026 H2: July–November).
 
@@ -93,7 +95,7 @@ Overall, the final contest starts ever closer to the close, which suggests that 
 
 Through November 2025, a slot has about 30 to 45 lead changes on average, and only 20–25 from December 2025 to March 2026 (see Figure 4). From April 2026, the number of lead changes increases steeply, to about 170 in November. Per half-year, the mean rises from 34 lead-taking bids per slot in 2025 H1 to 129 in 2026 H2, nearly four times as many.
 
-![Figure 4](/img/bidding-speed-of-light/fig4.png)
+<ThemedImg src="/img/bidding-speed-of-light/fig4.png" alt="Figure 4" />
 
 > **Figure 4**: Weekly means of lead-taking bids per slot (dots) with a LOWESS line. Ultrasound EU, 1 Jan 2025 – 30 Nov 2026.
 
@@ -102,17 +104,17 @@ The top bid also rises when the leader raises its own bid. In 2025 H1, most rais
 Per slot, late lead-taking bids rise from 0.47 in 2025 H1 to 16.2 in 2026 H2, about 34 times as many (Table 2). The share of slots with at least one late lead-taking bid rises only from 19% to 46%, so most of the rise comes from more lead changes per slot. The jump comes in 2026 H2, while the start of the final contest already moved in 2025 H2 (Table 1). Final contests have a median of 6 to 8 lead changes in every half-year, but one in ten has at least 117 in 2026 H2, against 29 in 2025 H1. In 2026 H2, the 6% of slots with such long contests hold 55% of late lead-taking bids.
 
 | half-year | lead-taking bids per slot | raises by the current leader per slot | lead-taking % of raises | late lead-taking bids per slot | slots with a late lead-taking bid % | lead changes in the final contest, p90 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2025 H1 | 34 | 123 | 22 | 0.47 | 19 | 29 |
-| 2025 H2 | 37 | 107 | 26 | 1.6 | 33 | 25 |
-| 2026 H1 | 42 | 90 | 32 | 2.2 | 40 | 29 |
-| 2026 H2 | 129 | 67 | 66 | 16.2 | 46 | 117 |
+| --------- | ------------------------- | ------------------------------------- | ----------------------- | ------------------------------ | ----------------------------------- | -------------------------------------- |
+| 2025 H1   | 34                        | 123                                   | 22                      | 0.47                           | 19                                  | 29                                     |
+| 2025 H2   | 37                        | 107                                   | 26                      | 1.6                            | 33                                  | 25                                     |
+| 2026 H1   | 42                        | 90                                    | 32                      | 2.2                            | 40                                  | 29                                     |
+| 2026 H2   | 129                       | 67                                    | 66                      | 16.2                           | 46                                  | 117                                    |
 
 > **Table 2**: How often the lead changes hands, by half-year: mean lead-taking bids and raises by the current leader per slot, lead-taking bids as a share of all raises, mean late lead-taking bids (within 100 ms of the close) per slot, the share of slots with at least one such bid, and the 90th percentile of lead changes in the final contest. Ultrasound EU, 1 Jan 2025 – 30 Nov 2026 (2026 H2: July–November).
 
 In 2026 H2, a slot with at least one late lead-taking bid has 35 such bids on average. Spread evenly over the last 100 ms, that would leave about 3 ms per lead. However, late leads are far shorter than that (see Figure 5). For each lead-taking bid, we measure how long the builder it replaces had been on top, by half-year and split by early and late lead-taking bids. In 2025 H1, early and late leads last about as long (a median of 28 ms early, 20 ms late). From 2025 H2, late leads are much shorter than early ones, with medians of 5 ms against 31 ms in 2025 H2 and 0 ms against 1 ms in 2026 H2. By then, 90% of late leads last 2 ms or less (57 ms for early leads), and 52% are lost in the same ms (28% for early), so the ms feed no longer resolves how short they are. With the top bid rebuilt from Ultrasound's bid data (see Data and sample), a median late lead lasts 0.33 ms from 27 October to 30 November 2026, and 83% of late leads last less than 1 ms.
 
-![Figure 5](/img/bidding-speed-of-light/fig5.png)
+<ThemedImg src="/img/bidding-speed-of-light/fig5.png" alt="Figure 5" />
 
 > **Figure 5**: Lead duration by half-year: for each lead-taking bid, how long the builder it replaces had been on top, in ms (log scale), for early (upper half) and late (lower half) lead-taking bids, with the 10th, 50th and 90th percentiles. Right: share of leads lost in the same ms and share lasting over 1 s. Ultrasound EU, 1 Jan 2025 – 30 Nov 2026 (2026 H2: July–November).
 
@@ -124,13 +126,13 @@ Overall, **builders bid more often, and faster, within the shorter window, and t
 
 For each lead-taking bid, we measure its increment over the top bid it replaces, in bps, by half-year and split by early and late lead-taking bids. Two patterns hold (see Figure 6). First, increments fall from 2025 H1 to 2026 H2: the median early increment falls from 97 to 12 bps, and the median late increment from 43 to 0.84 bps. Second, the median late increment is smaller than the median early increment in every half-year, most in 2026 H2, when 54% of late lead-taking bids raise the top bid by less than 1 bps (18% of early ones). In 2026 H2, the half-year in which late lead-taking bids per slot jump from 2.2 to 16.2 (Table 2), the median late increment falls from 12 to 0.84 bps. The distributions also have narrow peaks, early as well as late. The two tallest late peaks of 2026 H2, at about 0.34 and 1.1 bps, come mostly from BuilderNet and Titan, which fits each builder raising by a fixed increment.
 
-![Figure 6](/img/bidding-speed-of-light/fig6.png)
+<ThemedImg src="/img/bidding-speed-of-light/fig6.png" alt="Figure 6" />
 
 > **Figure 6**: Increment of each lead-taking bid (its raise over the top bid it replaces) in bps (log scale), by half-year, for early (left) and late (right) lead-taking bids, with the median (dashed); increments below 0.01 bps are drawn at 0.01 bps and those above 100k bps are not shown. Right of each panel: share of lead-taking bids that raise the top bid by less than 1 bps. Ultrasound EU, 1 Jan 2025 – 30 Nov 2026 (2026 H2: July–November).
 
 Taken together, the aggregate bidding curve has become steeper over time (see Figure 7). More of the top bid's final value is added late: one second before the close, the median top bid is 963 bps below its final value in 2025 H1 and 1,799 bps below in 2026 H2. In the last 100 ms, it gains 39 bps of its final value in 2025 H1, 46 bps in 2025 H2, 85 bps in 2026 H1 and 121 bps in 2026 H2, about three times as much as in 2025 H1.
 
-![Figure 7](/img/bidding-speed-of-light/fig7.png)
+<ThemedImg src="/img/bidding-speed-of-light/fig7.png" alt="Figure 7" />
 
 > **Figure 7**: The top bid relative to its final value (the winning bid's value, or the feed's top bid at the close if that is higher), in bps, over the last 1,000 ms before the close, by half-year, with the median (dashed) and the 25th to 75th percentile band. Numbers: the median 1,000 and 100 ms before the close. Ultrasound EU, 1 Jan 2025 – 30 Nov 2026 (2026 H2: July–November).
 
@@ -138,11 +140,11 @@ Overall, **builders raise the top bid in much smaller increments**, most of all 
 
 ### Do proposers receive a smaller share?
 
-We measure block value as priority fees plus coinbase transfers, and the payment to the proposer net of the relay’s [bid adjustments](https://relay-docs.ultrasound.money/builders/bid-adjustment/). The proposer share is the payment to the proposer divided by the block value, per landed block. We drop blocks with no block value (0.7% of sample blocks, almost all in 2025 H1). We keep blocks in which the payment exceeds the block value. *Subsidizing* blocks is a strategy often adopted by [builders newly entering the market, lacking order flow](https://arxiv.org/abs/2407.13931). Lastly, the value not paid to the proposer includes refunds to users, searchers and other upstream providers. Hence, it is an upper bound on what builders keep.
+We measure block value as priority fees plus coinbase transfers, and the payment to the proposer net of the relay’s [bid adjustments](https://relay-docs.ultrasound.money/builders/bid-adjustment/). The proposer share is the payment to the proposer divided by the block value, per landed block. We drop blocks with no block value (0.7% of sample blocks, almost all in 2025 H1). We keep blocks in which the payment exceeds the block value. _Subsidizing_ blocks is a strategy often adopted by [builders newly entering the market, lacking order flow](https://arxiv.org/abs/2407.13931). Lastly, the value not paid to the proposer includes refunds to users, searchers and other upstream providers. Hence, it is an upper bound on what builders keep.
 
 The median proposer share per block falls from 93% in 2025 H1 to 86%, 82% and finally 62% in 2026 H2 (see Figure 8). The 25th and 75th percentiles move down with it, from 83% to 51% and from 101% to 73%. The largest fall is in 2026 H2, the half-year in which late lead-taking bids per slot jump from 2.2 to 16.2 and the median late increment falls from 12 to 0.84 bps. Notably, the share of subsidized blocks drops from 28.4% to 1.0%. Without subsidized blocks, the median share still falls, from 88% to 62%. The fall holds within each of the three builders that win most blocks in 2026 H2 (Titan 52.6%, Quasar 19.8% and BuilderNet 12.5% of sample blocks, 84.9% together): the median share falls from 91% to 58% in blocks won by Titan, from 98% to 58% for BuilderNet, and from 172% to 71% for Quasar, which won only 1% of blocks in 2025 H1, with nearly all of them subsidized.
 
-![Figure 8](/img/bidding-speed-of-light/fig8.png)
+<ThemedImg src="/img/bidding-speed-of-light/fig8.png" alt="Figure 8" />
 
 > **Figure 8**: Payment to the proposer as a share of the block value (priority fees plus coinbase transfers), per landed block, by half-year, with the 25th, 50th and 75th percentiles; shares above 150% are not shown. Right: share of blocks in which the payment exceeds the block value. Ultrasound EU, 1 Jan 2025 – 30 Nov 2026 (2026 H2: July–November).
 
@@ -150,7 +152,7 @@ The fall over time may come from changes other than builders coordinating on lar
 
 Proposers receive a smaller share in slots with 20 or more late lead-taking bids than in slots with none (see Figure 9). For Titan the gap is 2.9 to 11.5 percentage points and for BuilderNet 1.8 to 9.0 points; averaged over slots with 20 or more, it is 7.6 and 5.3 points. The gap grows with block value. In the top quintile (above 0.024 ETH), the median share is 45.5% in slots with 20 or more against 57.0% in slots with none for Titan, and 50.3% against 59.3% for BuilderNet. Interestingly, proposers receive about as much in slots with 1–4 or 5–19 as in slots with none; only slots with 20 or more noticeably differ. The gap is what we would expect if more penny-ing leaves proposers a smaller share. However, the comparison cannot show how much the same proposer would have received under a different bidding strategy, since the bidding pattern and the payment are both outcomes of the auction.
 
-![Figure 9](/img/bidding-speed-of-light/fig9.png)
+<ThemedImg src="/img/bidding-speed-of-light/fig9.png" alt="Figure 9" />
 
 > **Figure 9**: Median payment to the proposer, in % of the block value, by late lead-taking bids in the slot (within 100 ms of the close), in slots won by Titan (left) and BuilderNet (right), within quintiles of block value. Numbers: the gap between slots with 20 or more late lead-taking bids and slots with none, in percentage points. Bottom: share of the builder's wins with 20 or more late lead-taking bids, by quintile. Ultrasound EU, July–November 2026.
 
@@ -158,10 +160,10 @@ Overall, **proposers receive a smaller share of the block value, and less still 
 
 ## Conclusion
 
-The PBS auction has not unraveled into sealed bidding (yet?). This suggests that the conditional distribution of auction deadlines and reaction times, after conditioning on the arrival of the getHeader request and the relay response time, still contains enough entropy (e.g., network jitter or latencies in bid updates) for bidders to bid reactively. Thus, the penny-ing equilibrium survives for the moment in a more concentrated fashion and seems to be a relative success story for existing builders. Less value is captured by proposers, and there is some evidence that this is linked to the very equilibrium that bidders coordinate on. 
+The PBS auction has not unraveled into sealed bidding (yet?). This suggests that the conditional distribution of auction deadlines and reaction times, after conditioning on the arrival of the getHeader request and the relay response time, still contains enough entropy (e.g., network jitter or latencies in bid updates) for bidders to bid reactively. Thus, the penny-ing equilibrium survives for the moment in a more concentrated fashion and seems to be a relative success story for existing builders. Less value is captured by proposers, and there is some evidence that this is linked to the very equilibrium that bidders coordinate on.
 
 On the other hand, the current equilibrium looks inherently fragile. The latency competition seems on a path to its eventual endpoint with bidding having arrived at sub-millisecond competition. Recently, some bids follow a schedule rather than the rival's moves. From 16 November 2026, in about 6% of slots, Titan lowers its bid at least three times in a row toward BuilderNet's unchanged bid, each time halving its margin over it, with bids a median 92 microseconds apart, faster than builders react to each other (see Figure 10). Finally, ePBS with an in-protocol bid channel that is sealed by default puts pressure on open bidding, as we have analyzed [here](https://ethresear.ch/t/trustless-payments-and-relays/25125).
 
-![Figure 10](/img/bidding-speed-of-light/fig10.png)
+<ThemedImg src="/img/bidding-speed-of-light/fig10.png" alt="Figure 10" />
 
 > **Figure 10**: Bids by Titan and BuilderNet at Ultrasound EU over 3 ms in one slot (15724558, 24 Nov 2026), from Ultrasound's bid data, with each builder's standing bid (line). Numbers: Titan's margin over BuilderNet's standing bid, in bps. The slot is chosen by a rule: among slots from 16 to 30 November 2026 in which Titan lowers its bid at least three times in a row while BuilderNet's bid is unchanged, each time halving its margin over it, the one closest to their medians of the number of halvings, the time between them and the first margin.
